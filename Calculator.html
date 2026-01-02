@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>आयु और बीएमआई कैलकुलेटर</title>
+    <!-- Tailwind CSS CDN load कर रहे हैं -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* कस्टम स्टाइलिंग (Custom Styling) */
+        /* इंटर फ़ॉन्ट लागू करना */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* हल्का नीला बैकग्राउंड */
+        }
+        /* मुख्य कार्ड की सीमा और छाया के लिए */
+        .calculator-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-4xl bg-white rounded-xl overflow-hidden calculator-card">
+        <h1 class="text-4xl font-extrabold text-center py-6 text-black border-b border-gray-200">
+            आयु और बीएमआई कैलकुलेटर
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-6 md:p-10">
+
+            <!-- ============================================== -->
+            <!-- SECTION 1: AGE CALCULATOR -->
+            <!-- ============================================== -->
+            <div class="space-y-6 p-6 rounded-lg border-2 border-blue-600 bg-blue-50">
+                <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-300 pb-2">
+                    जन्म तिथि से आयु कैलकुलेटर
+                </h2>
+
+                <p class="text-sm text-black">अपनी जन्म तिथि दर्ज करें:</p>
+                <div class="flex space-x-3">
+                    <input type="number" id="day" placeholder="तारीख (01)" min="1" max="31" class="w-1/3 p-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:outline-none text-black bg-white" required>
+                    <input type="number" id="month" placeholder="महीना (01)" min="1" max="12" class="w-1/3 p-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:outline-none text-black bg-white" required>
+                    <input type="number" id="year" placeholder="साल (2000)" min="1900" max="2100" class="w-1/3 p-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:outline-none text-black bg-white" required>
+                </div>
+
+                <button onclick="calculateAge()" class="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition duration-300">
+                    आयु की गणना करें
+                </button>
+
+                <!-- Age Result Display -->
+                <div id="age-result" class="mt-4 p-4 text-center rounded-lg bg-white border-2 border-black hidden">
+                    <p class="text-xl font-medium text-black">आपकी आयु:</p>
+                    <p id="age-output" class="text-4xl font-extrabold text-blue-600 mt-1">--</p>
+                </div>
+                <p id="age-error" class="text-red-500 text-center font-medium mt-3 hidden"></p>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- SECTION 2: BMI CALCULATOR -->
+            <!-- ============================================== -->
+            <div class="space-y-6 p-6 rounded-lg border-2 border-red-600 bg-red-50">
+                <h2 class="text-3xl font-bold text-red-800 border-b-2 border-red-300 pb-2">
+                    बॉडी मास इंडेक्स (BMI) कैलकुलेटर
+                </h2>
+
+                <!-- Height Input -->
+                <div>
+                    <label for="height" class="block text-sm font-medium text-black mb-1">ऊंचाई (सेंटीमीटर में):</label>
+                    <input type="number" id="height" placeholder="उदाहरण: 175" min="1" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-black bg-white" required>
+                </div>
+
+                <!-- Weight Input -->
+                <div>
+                    <label for="weight" class="block text-sm font-medium text-black mb-1">वज़न (किलोग्राम में):</label>
+                    <input type="number" id="weight" placeholder="उदाहरण: 70" min="1" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-black bg-white" required>
+                </div>
+
+                <button onclick="calculateBMI()" class="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-blue-600 transition duration-300">
+                    बीएमआई की गणना करें
+                </button>
+
+                <!-- BMI Result Display -->
+                <div id="bmi-result" class="mt-4 p-4 text-center rounded-lg bg-white border-2 border-black hidden">
+                    <p class="text-xl font-medium text-black">आपका BMI</p>
+                    <p id="bmi-output" class="text-4xl font-extrabold text-red-600 mt-1">--</p>
+                    <p class="text-xl font-medium text-black mt-3">स्थिति:</p>
+                    <p id="bmi-status" class="text-2xl font-bold mt-1">--</p>
+                </div>
+                <p id="bmi-error" class="text-red-500 text-center font-medium mt-3 hidden"></p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ==============================================
+        // JAVASCRIPT LOGIC
+        // ==============================================
+
+        /**
+         * Age Calculator Logic
+         */
+        function calculateAge() {
+            // इनपुट फ़ील्ड से स्ट्रिंग मान प्राप्त करें
+            const dayStr = document.getElementById('day').value;
+            const monthStr = document.getElementById('month').value;
+            const yearStr = document.getElementById('year').value;
+
+            // मान को संख्या में बदलें
+            const day = parseInt(dayStr);
+            const month = parseInt(monthStr);
+            const year = parseInt(yearStr);
+
+            const ageResultDiv = document.getElementById('age-result');
+            const ageOutput = document.getElementById('age-output');
+            const ageError = document.getElementById('age-error');
+
+            ageResultDiv.classList.add('hidden');
+            ageError.classList.add('hidden');
+
+            // FIX: अब isNaN() का उपयोग करें ताकि खाली स्ट्रिंग या गैर-संख्यात्मक इनपुट भी पकड़े जा सकें।
+            if (isNaN(day) || isNaN(month) || isNaN(year) || day < 1 || day > 31 || month < 1 || month > 12) {
+                ageError.textContent = 'कृपया एक वैध जन्मतिथि दर्ज करें (जैसे: 12, 05, 1990)।';
+                ageError.classList.remove('hidden');
+                return;
+            }
+
+            const today = new Date();
+            const birthDate = new Date(year, month - 1, day); // महीने 0-इंडेक्स पर होते हैं
+
+            if (birthDate > today) {
+                ageError.textContent = 'आपकी जन्म तिथि भविष्य की नहीं हो सकती।';
+                ageError.classList.remove('hidden');
+                return;
+            }
+
+            // आयु की गणना (Age Calculation)
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            const dayDiff = today.getDate() - birthDate.getDate();
+
+            // अगर जन्मदिन अभी नहीं आया है तो एक साल कम करें
+            if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+                age--;
+            }
+
+            // परिणाम प्रदर्शित करें
+            ageOutput.textContent = `${age} साल`;
+            ageResultDiv.classList.remove('hidden');
+        }
+
+        /**
+         * BMI Calculator Logic
+         */
+        function calculateBMI() {
+            // इनपुट फ़ील्ड से मान प्राप्त करें (सेमी को मीटर में बदलने के लिए)
+            const heightCm = parseFloat(document.getElementById('height').value);
+            const weightKg = parseFloat(document.getElementById('weight').value);
+
+            const bmiResultDiv = document.getElementById('bmi-result');
+            const bmiOutput = document.getElementById('bmi-output');
+            const bmiStatus = document.getElementById('bmi-status');
+            const bmiError = document.getElementById('bmi-error');
+
+            bmiResultDiv.classList.add('hidden');
+            bmiError.classList.add('hidden');
+
+            // इनपुट सत्यापन
+            if (isNaN(heightCm) || isNaN(weightKg) || heightCm <= 0 || weightKg <= 0) {
+                bmiError.textContent = 'कृपया वैध ऊँचाई और वज़न दर्ज करें।';
+                bmiError.classList.remove('hidden');
+                return;
+            }
+
+            // ऊंचाई को सेंटीमीटर से मीटर में बदलें
+            const heightM = heightCm / 100;
+
+            // BMI की गणना का फ़ॉर्मूला: Weight (kg) / [Height (m)]^2
+            const bmi = weightKg / (heightM * heightM);
+
+            // BMI को दो दशमलव स्थानों तक सीमित करें
+            const finalBmi = bmi.toFixed(2);
+
+            // BMI स्थिति निर्धारित करें (UX के लिए हरे और नारंगी रंगों का उपयोग किया गया है)
+            let status = '';
+            let statusColor = 'text-black'; // डिफ़ॉल्ट काला रंग
+
+            if (finalBmi < 18.5) {
+                status = 'कम वज़न (Underweight)';
+                statusColor = 'text-blue-600'; // नीला
+            } else if (finalBmi >= 18.5 && finalBmi <= 24.9) {
+                status = 'सामान्य वज़न (Normal)';
+                statusColor = 'text-green-600'; // हरा
+            } else if (finalBmi >= 25 && finalBmi <= 29.9) {
+                status = 'अधिक वज़न (Overweight)';
+                statusColor = 'text-orange-500'; // नारंगी
+            } else {
+                status = 'मोटापा (Obese)';
+                statusColor = 'text-red-600'; // लाल
+            }
+
+            // परिणाम प्रदर्शित करें
+            bmiOutput.textContent = finalBmi;
+            bmiStatus.textContent = status;
+            bmiStatus.className = `text-2xl font-bold mt-1 ${statusColor}`; // स्थिति के आधार पर रंग बदलें
+            bmiResultDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
